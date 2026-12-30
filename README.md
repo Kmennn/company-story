@@ -61,4 +61,8 @@ Filing S1239 says sales for 2023-24 were `8.91` with the unit `lakhs`.
 - The filings do not say why something happened, so the page does not either.
 - It knows the form names in the example file. Any other form is shown by its own name.
 
-Font: [Geist](https://vercel.com/font), under the Open Font License (`fonts/OFL.txt`).
+## Design
+
+One colour field (FileSure’s lavender, turned up), one ink and one red for trouble. The chart runs edge to edge because it is the story. Each problem opens with the evidence itself, then the explanation.
+
+Fonts: Archivo and Geist, both under the Open Font License (`fonts/OFL.txt`).

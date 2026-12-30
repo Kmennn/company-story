@@ -14,11 +14,6 @@ export function money(rupees) {
   return `${sign}₹${trim(n, 0)}`;
 }
 
-/** Profit in words: "a profit of ₹4.1 lakh" or "a loss of ₹3.1 lakh" */
-export function profitWords(rupees) {
-  if (rupees === 0) return 'neither a profit nor a loss';
-  return rupees < 0 ? `a loss of ${money(-rupees)}` : `a profit of ${money(rupees)}`;
-}
 
 /** A Date at midnight UTC -> "29 October 2019" */
 export function longDate(date) {
@@ -39,3 +34,11 @@ export function list(items) {
 }
 
 export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+export const word = (n) => WORDS[n] ?? String(n);
+/** 6 -> "Six", for the start of a sentence */
+export const count = (n) => { const w = word(n); return w[0].toUpperCase() + w.slice(1); };
+
+export const shortDate = (date) =>
+  date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace('Sept', 'Sep');

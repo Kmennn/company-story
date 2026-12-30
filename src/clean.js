@@ -1,7 +1,7 @@
 // Step 2. Finds the problems in the rows, fixes what is safe to fix, and records every one.
 // No rule here knows about a particular company. Each looks for a kind of problem.
 import { readDate, readFinancialYear, financialYearOf } from './parse.js';
-import { money, longDate, monthYear, fyLabel, list, plural, LAKH, CRORE } from './format.js';
+import { money, longDate, monthYear, fyLabel, list, count, shortDate, LAKH, CRORE } from './format.js';
 
 const UNITS = { rupees: 1, thousands: 1e3, lakhs: LAKH, crores: CRORE };
 const unitName = (u) => {
@@ -51,27 +51,30 @@ function readBasics(raw, add) {
   if (odd.length) {
     add({
       status: 'fixed', kind: 'date-style', weight: 1, filings: ids(odd), fys: fys(odd),
-      title: odd.length === 1 ? 'One date is written in a different style' : `${odd.length} dates are written in a different style`,
-      found: `Filing ${odd[0].id} is dated “${odd[0].filed}”. Most dates in the file put the year first.`,
-      did: `We read it with the day first, the usual way in India: ${longDate(odd[0].date)}.`,
+      title: odd.length === 1 ? 'One date is written differently' : `${count(odd.length)} dates are written differently`,
+      found: `${odd[0].id} is dated ${odd[0].filed}. The others put the year first.`,
+      did: 'We read the day first, as is usual in India.',
+      evidence: { from: odd[0].filed, to: longDate(odd[0].date), kind: 'fix' },
     });
   }
   const undated = rows.filter((r) => !r.date);
   if (undated.length) {
     add({
       status: 'open', kind: 'bad-date', weight: 4, filings: ids(undated), fys: [],
-      title: `${plural(undated.length, 'filing has', 'filings have')} no date we can read`,
+      title: `${count(undated.length)} ${undated.length === 1 ? 'filing has' : 'filings have'} no date we can read`,
       found: `For example, ${undated[0].id || 'one filing'} (${shown(undated[0].form)}) is dated “${shown(undated[0].filed ?? 'nothing')}”.`,
-      did: 'We kept it in the full list below. It is in the story only if it names a financial year.',
+      did: 'It stays in the full list. It joins the story only if it names a financial year.',
+      evidence: { from: shown(undated[0].filed ?? 'No date') , kind: 'bad' },
     });
   }
   const badFy = rows.filter((r) => r.badFy);
   if (badFy.length) {
     add({
       status: 'open', kind: 'bad-year', weight: 4, filings: ids(badFy), fys: [],
-      title: `${plural(badFy.length, 'filing names', 'filings name')} a year that does not exist`,
+      title: `${count(badFy.length)} ${badFy.length === 1 ? 'filing names' : 'filings name'} a year that does not exist`,
       found: `${badFy[0].id || 'One filing'} says its financial year is “${shown(badFy[0].financial_year)}”.`,
-      did: 'We did not use its sales or profit, because we cannot tell which year they belong to.',
+      did: 'Its sales and profit are left out, because we cannot tell where they belong.',
+      evidence: { from: shown(badFy[0].financial_year), kind: 'bad' },
     });
   }
 
@@ -79,9 +82,10 @@ function readBasics(raw, add) {
   if (used.length > 1) {
     add({
       status: 'fixed', kind: 'units', weight: 4, filings: ids(rows.filter(isAccounts)), fys: [],
-      title: 'The accounts use different units',
-      found: `Some years are written in ${list(used)}. Put side by side, the raw numbers cannot be compared.`,
-      did: 'We changed every figure to rupees first. Then we show it in lakh or crore, whichever is easier to read.',
+      title: `${count(used.length)} units in one set of books`,
+      found: `The accounts are written in ${list(used)}. Side by side, the raw numbers mislead.`,
+      did: 'Every figure is turned into rupees before it is compared.',
+      evidence: { from: used.join(' '), to: 'rupees', kind: 'fix' },
     });
   }
   return rows;
@@ -112,9 +116,10 @@ function removeCopies(rows, add) {
     const first = copies[0];
     add({
       status: 'fixed', kind: 'copy', weight: 5, filings: ids(copies), fys: fys(copies),
-      title: copies.length === 1 ? 'One filing is in the list twice' : `${copies.length} filings are repeated`,
-      found: `${first.id} (${shown(first.form)}${first.ownFy != null ? ` for ${fyLabel(first.ownFy)}` : ''}) appears more than once with the same number, date and figures.`,
-      did: 'We counted it once.',
+      title: copies.length === 1 ? 'One filing is listed twice' : `${count(copies.length)} filings are repeated`,
+      found: `${first.id} (${shown(first.form)}${first.ownFy != null ? ` for ${fyLabel(first.ownFy)}` : ''}) appears again with the same date and figures.`,
+      did: 'It is counted once.',
+      evidence: { from: `${first.id} ${first.id}`, to: first.id, kind: 'fix' },
     });
   }
   if (clashes.length) {
@@ -122,7 +127,8 @@ function removeCopies(rows, add) {
       status: 'open', kind: 'clash', weight: 6, filings: ids(clashes), fys: fys(clashes),
       title: 'Two different filings share one number',
       found: `${list(ids(clashes).slice(0, 3))} is used for filings that do not say the same thing.`,
-      did: 'We kept them all, because we cannot tell which one is right.',
+      did: 'All are kept, because we cannot tell which is right.',
+      evidence: { from: ids(clashes)[0], kind: 'bad' },
     });
   }
   return kept;
@@ -145,9 +151,10 @@ function pickAccounts(rows, add) {
   if (unusable.length) {
     add({
       status: 'open', kind: 'unusable', weight: 7, filings: ids(unusable), fys: fys(unusable),
-      title: `${plural(unusable.length, 'set', 'sets')} of accounts could not be used`,
+      title: `${count(unusable.length)} ${unusable.length === 1 ? 'set' : 'sets'} of accounts cannot be used`,
       found: `${unusable[0].id || 'One filing'} is missing a year, a unit, sales or profit, or has a number we cannot read.`,
-      did: 'We left it out of the chart and did not guess.',
+      did: 'It is left out of the chart. We do not guess.',
+      evidence: { from: `${shown(unusable[0].revenue ?? 'No sales')} ${shown(unusable[0].unit ?? '')}`.trim(), kind: 'bad' },
     });
   }
 
@@ -162,9 +169,10 @@ function pickAccounts(rows, add) {
       const change = (a, b, what) => (a === b ? `${what} stayed the same` : `${what} went ${b > a ? 'up' : 'down'} from ${money(a)} to ${money(b)}`);
       add({
         status: 'fixed', kind: 'revised', weight: 7, filings: versions.map((v) => v.id), fys: [used.fy],
-        title: `The ${fyLabel(used.fy)} accounts were filed ${versions.length === 2 ? 'twice' : `${versions.length} times`}`,
+        title: `${fyLabel(used.fy)} was filed ${versions.length === 2 ? 'twice' : `${versions.length} times`}`,
         found: `The first came in ${first.date ? monthYear(first.date) : 'on an unknown date'}${used.date ? ` and a ${used.revisedNote ? 'revised' : 'later'} one in ${monthYear(used.date)}` : ''}. ${change(first.revenue, used.revenue, 'Sales')}, and ${change(first.profit, used.profit, 'profit')}.`,
-        did: 'We use the latest one everywhere on this page.',
+        did: 'The latest version is used everywhere on this page.',
+        evidence: { from: money(first.revenue), to: money(used.revenue), kind: 'fix' },
       });
     }
     accounts.push(used);
@@ -200,10 +208,11 @@ function fixWrongUnits(accounts, add) {
     const neighbours = beside.map((j) => `${money(original[j])} in ${fyLabel(accounts[j].fy)}`);
     add({
       status: 'fixed', kind: 'wrong-unit', weight: 10, filings: [a.id], fys: [a.fy],
-      title: `The ${fyLabel(a.fy)} accounts seem to use the wrong unit`,
-      found: `The filing says sales were ${a.stated.revenue} ${a.corrected.from}, which is ${money(original[i])}. But sales were ${list(neighbours)}.`,
-      did: `We read it as ${a.stated.revenue} ${best.u}, so ${money(a.revenue)}. That fits the years around it. This is our correction, not the company’s, so it is marked wherever it appears.`,
-      check: 'Check the original accounts before you rely on this figure.',
+      title: `${fyLabel(a.fy)} is out by ${Math.round(away(best.size, UNITS[a.unit])).toLocaleString('en-IN')} times`,
+      found: `Sales are filed as ${a.stated.revenue} ${a.corrected.from}. The nearest years are ${list(neighbours)}.`,
+      did: `We read it as ${a.stated.revenue} ${best.u}, which fits. This is our correction, not the company’s, so it is marked wherever it appears.`,
+      check: 'Look at the original accounts before you rely on this figure.',
+      evidence: { from: money(original[i]), to: money(a.revenue), kind: 'fix' },
     });
   });
 }
@@ -217,10 +226,11 @@ function findMissingYears(accounts, unusableYears, add) {
   const names = missing.length > 6 ? `${missing.length} years` : list(missing.map(fyLabel));
   add({
     status: 'open', kind: 'gap', weight: 9, filings: [], fys: missing,
-    title: `There are no accounts for ${names}`,
-    found: `We have accounts for years before and after, but none for ${missing.length === 1 ? 'this one' : 'these'}. We cannot tell if they were never filed or are only missing from this list.`,
-    did: 'We left the year blank in the chart. We did not draw a line through it or make up a number.',
-    check: 'Ask the company for the accounts, or look for them in the MCA records.',
+    title: `${names[0].toUpperCase()}${names.slice(1)} ${missing.length === 1 ? 'has' : 'have'} no accounts`,
+    found: 'The years on both sides are on file. These accounts may never have been filed, or may only be missing from this list.',
+    did: 'The space stays empty. We do not estimate.',
+    evidence: { from: missing.length === 1 ? names : `${missing.length} years`, kind: 'missing' },
+    check: 'Ask the company, or look in the MCA records.',
   });
 }
 
@@ -234,12 +244,13 @@ function findMissingReturns(rows, accounts, add) {
   const counted = returns.filter((r) => number(r.shareholders) != null);
   const step = counted.findIndex((r, i) => i && r.shareholders !== counted[i - 1].shareholders && r.ownFy - counted[i - 1].ownFy > 1);
   const who = step > 0
-    ? ` The number of shareholders went from ${counted[step - 1].shareholders} to ${counted[step].shareholders} between ${fyLabel(counted[step - 1].ownFy)} and ${fyLabel(counted[step].ownFy)}, and we cannot see when.` : '';
+    ? ` So the shareholders went from ${counted[step - 1].shareholders} to ${counted[step].shareholders} after ${fyLabel(counted[step - 1].ownFy)}, and we cannot see when.` : '';
   add({
     status: 'open', kind: 'returns', weight: 5, filings: ids(returns), fys: [],
-    title: `${plural(missing.length, 'annual return is', 'annual returns are')} not in the list`,
-    found: `A company files an annual return each year, with details such as its shareholders. ${missing.length > 8 ? `${missing.length} years have none.` : `There is none for ${list(missing.map(fyLabel))}.`}${who}`,
-    did: 'We show the number of shareholders only for the years that have a return.',
+    title: `${count(missing.length)} annual ${missing.length === 1 ? 'return is' : 'returns are'} missing`,
+    found: `A company files one every year, to say who owns it. ${missing.length > 8 ? `${missing.length} years have none.` : `There is none for ${list(missing.map(fyLabel))}.`}${who}`,
+    did: 'Shareholders are shown only for years that have a return.',
+    evidence: { from: `${accounts.at(-1).fy - accounts[0].fy + 1 - missing.length} of ${accounts.at(-1).fy - accounts[0].fy + 1} filed`, kind: 'missing' },
   });
 }
 
@@ -255,11 +266,12 @@ function findLateAccounts(rows, accounts, add) {
   const laterNumber = rows.some((r) => idNumber(r.id) > idNumber(a.id) && r.date && r.date < a.date && r.form !== 'Loan repaid');
   add({
     status: 'note', kind: 'late', weight: 1, filings: ids(late), fys: late.map((x) => x.fy),
-    title: late.length === 1 ? `The ${fyLabel(a.fy)} accounts came later than usual` : `${late.length} sets of accounts came later than usual`,
-    found: `${late.length === 1 ? 'They were' : `For example, ${fyLabel(a.fy)} was`} filed on ${longDate(a.date)}. The usual last date is about 30 October.${laterNumber && late.length === 1 ? ' That is also after some filings with higher numbers.' : ''}`,
+    title: late.length === 1 ? `${fyLabel(a.fy)} was filed later than usual` : `${count(late.length)} sets of accounts were filed later than usual`,
+    found: `${late.length === 1 ? 'The accounts' : `The ${fyLabel(a.fy)} accounts`} came on ${longDate(a.date)}. The usual last date is about 30 October.${laterNumber && late.length === 1 ? ' Some filings with higher numbers came before them.' : ''}`,
     did: covid
-      ? 'We changed nothing. In 2020 the government gave companies three more months to hold their yearly meeting because of Covid, so this may well be on time.'
-      : 'We changed nothing. The company may have had more time, so this alone does not prove a missed deadline.',
+      ? 'Nothing is changed. Because of Covid, companies had three more months to hold that year’s meeting, so this may be on time.'
+      : 'Nothing is changed. A company can be given more time, so this alone does not prove a missed deadline.',
+    evidence: { from: longDate(a.date), kind: 'plain' },
   });
 }
 
@@ -276,7 +288,8 @@ function checkLoans(rows, add) {
         status: 'open', kind: 'loan', weight: 8, filings: [r.id], fys: [r.fy],
         title: 'A loan was repaid, but we cannot see it being taken',
         found: `${r.id} says ${money(number(r.amount_inr))} was repaid to ${shown(r.lender ?? 'a lender')}. No matching loan is in the list.`,
-        did: 'We show the repayment on its date and nothing more.',
+        did: 'The repayment is shown on its date, and nothing more.',
+        evidence: { from: money(number(r.amount_inr)), kind: 'bad' },
       });
       continue;
     }
@@ -284,10 +297,11 @@ function checkLoans(rows, add) {
     const hint = numberHint(rows, r);
     add({
       status: 'open', kind: 'loan-order', weight: 10, filings: [loan.id, r.id], fys: [loan.fy],
-      title: 'A loan looks repaid before it was taken',
-      found: `The ${money(loan.amount_inr)} loan from ${shown(loan.lender)} was registered on ${longDate(loan.date)}. Its repayment is dated ${longDate(r.date)}, which is earlier.${hint}`,
-      did: 'One of the dates must be wrong, and we do not guess which. We show the loan on its date and keep the repayment outside the timeline.',
-      check: 'Ask the lender or the company for proof that the loan is closed.',
+      title: 'A loan was repaid before it was taken',
+      found: `The ${money(loan.amount_inr)} loan from ${shown(loan.lender)} is registered on ${longDate(loan.date)}. Its repayment is dated ${longDate(r.date)}.${hint}`,
+      did: 'One date is wrong, and the file cannot tell us which. We keep the repayment out of the years.',
+      check: 'Ask the lender for a letter that says the loan is closed.',
+      evidence: { from: `Repaid ${shortDate(r.date)}`, to: `Taken ${shortDate(loan.date)}`, kind: 'clash' },
     });
   }
   return unplaced;
@@ -300,16 +314,17 @@ function numberHint(rows, r) {
   const before = others.filter((x) => idNumber(x.id) < n).at(-1);
   const after = others.find((x) => idNumber(x.id) > n);
   if (n == null || !before || !after || before.date >= after.date || (r.date >= before.date && r.date <= after.date)) return '';
-  return ` Its number, ${r.id}, sits between filings from ${monthYear(before.date)} and ${monthYear(after.date)}, so it may really belong there.`;
+  return ` Its number, ${r.id}, falls between filings from ${monthYear(before.date)} and ${monthYear(after.date)}, which may be the true time.`;
 }
 
 function reportSkipped(parsed, add) {
   if (parsed.skipped) {
     add({
       status: 'open', kind: 'skipped', weight: 3,
-      title: `${plural(parsed.skipped, 'entry', 'entries')} could not be read`,
+      title: `${count(parsed.skipped)} ${parsed.skipped === 1 ? 'entry' : 'entries'} cannot be read`,
       found: 'They do not say what kind of form they are.',
-      did: 'We left them out.',
+      did: 'They are left out.',
+      evidence: { from: `${parsed.skipped} skipped`, kind: 'missing' },
     });
   }
   if (parsed.cut) {
@@ -318,6 +333,7 @@ function reportSkipped(parsed, add) {
       title: 'This file is longer than we can show',
       found: `It has ${parsed.cut} more filings than our limit.`,
       did: 'We read the first 5,000 and left out the rest.',
+      evidence: { from: '5,000 filings', kind: 'plain' },
     });
   }
 }

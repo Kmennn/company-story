@@ -1,6 +1,7 @@
-// Two small charts that share one row of years: sales on top, profit below.
-// They have separate scales because profit is much smaller than sales.
+// The picture that opens the page. Sales stand on the horizon, profit and loss sit under it.
+// The two parts have separate scales because profit is much smaller than sales.
 import { el } from './dom.js';
+import { margin } from './story.js';
 import { money, fyLabel, CRORE, LAKH } from './format.js';
 
 export function chart(accounts) {
@@ -9,77 +10,85 @@ export function chart(accounts) {
   for (let fy = accounts[0].fy; fy <= accounts.at(-1).fy; fy += 1) years.push(fy);
 
   const biggest = Math.max(...accounts.map((a) => a.revenue));
-  const [unit, unitName] = biggest >= CRORE ? [CRORE, 'crore'] : biggest >= LAKH ? [LAKH, 'lakh'] : [1, ''];
+  const [unit, unitName] = biggest >= CRORE ? [CRORE, 'crore'] : biggest >= LAKH ? [LAKH, 'lakh'] : [1, 'rupees'];
   const short = (v) => {
     const n = Math.abs(v / unit);
     return `${v < 0 ? '−' : ''}${n.toLocaleString('en-IN', { maximumFractionDigits: n >= 100 ? 0 : n >= 20 ? 1 : 2 })}`;
   };
 
+  // One scale for both views, so switching between them moves only what really changed.
+  const both = accounts.flatMap((a) => [a, a.asFiled]);
+  const maxSales = Math.max(...both.map((v) => v.revenue), 1);
+  const up = Math.max(...both.map((v) => v.profit), 0);
+  const down = Math.max(...both.map((v) => -v.profit), 0);
+  const range = up + down || 1;
+
   let filed = false;
   let selected = accounts.at(-1).fy;
-  const readout = el('div', { class: 'readout', 'aria-live': 'polite' });
-  const plot = el('div', { class: 'plot', role: 'group', 'aria-label': 'Choose a year to see its figures' });
-  const scroller = el('div', { class: 'scroller' }, plot);
   const values = (a) => (filed ? a.asFiled : a);
 
-  const showYear = (fy) => {
+  const columns = years.map((fy, i) => {
+    const a = byYear.get(fy);
+    const parts = a ? {
+      num: el('span', { class: 'num' }), bar: el('span', { class: 'bar sales' }),
+      pnum: el('span', { class: 'num' }), pbar: el('span', { class: 'bar' }),
+    } : null;
+    const button = el('button', { type: 'button', class: 'year', 'data-fy': fy, style: { '--i': String(i / years.length) },
+      onclick: () => showYear(fy), onmouseenter: () => showYear(fy), onfocus: () => showYear(fy) },
+    el('span', { class: 'above' }, parts ? [parts.num, parts.bar] : el('span', { class: 'hole' }, 'No accounts')),
+    el('span', { class: 'name' }, el('span', {}, String(fy)), el('span', {}, `-${fyLabel(fy).slice(5)}`)),
+    el('span', { class: 'below' }, parts && [parts.pbar, parts.pnum]));
+    return { fy, a, parts, button };
+  });
+
+  const readout = el('div', { class: 'readout', 'aria-live': 'polite' });
+  function showYear(fy) {
     selected = fy;
-    for (const b of plot.children) b.setAttribute('aria-pressed', String(+b.dataset.fy === fy));
+    for (const c of columns) c.button.setAttribute('aria-pressed', String(c.fy === fy));
     const a = byYear.get(fy);
     const v = a && values(a);
-    const extra = !a ? '' : filed
-      ? (a.corrected ? `As filed, in ${a.corrected.from}. We think the unit is wrong.` : a.replaced ? 'From the first version, which was later revised.' : '')
-      : a.corrected ? `We corrected the unit. The filing says ${money(a.asFiled.revenue)}.` : a.replaced ? 'From the revised accounts.' : '';
+    const note = !a ? 'Nobody can say from this file how the year went.'
+      : filed ? (a.corrected ? `Filed in ${a.corrected.from}. We believe that unit is wrong.` : a.replaced ? 'The first version, later revised.' : margin(v))
+        : a.corrected ? `Unit corrected by us. Filed as ${money(a.asFiled.revenue)}.`
+          : a.replaced ? 'From the revised accounts.' : margin(v);
     readout.replaceChildren(
-      el('strong', {}, fyLabel(fy)),
-      ...(v ? [
-        el('span', {}, el('i', { class: 'key sales' }), `Sales ${money(v.revenue)}`),
-        el('span', {}, el('i', { class: `key ${v.profit < 0 ? 'loss' : 'profit'}` }), `${v.profit < 0 ? 'Loss' : 'Profit'} ${money(Math.abs(v.profit))}`),
-      ] : [el('span', {}, 'We have no accounts to show for this year')]),
-      extra && el('span', { class: 'extra' }, extra),
-    );
-  };
+      el('p', { class: 'which' }, fyLabel(fy)),
+      v ? el('p', {}, el('b', {}, money(v.revenue)), ' sales') : el('p', {}, el('b', {}, 'Not known')),
+      v ? el('p', { class: v.profit < 0 ? 'is-loss' : null }, el('b', {}, money(Math.abs(v.profit))), v.profit < 0 ? ' loss' : ' profit') : '',
+      el('p', { class: 'aside' }, note));
+  }
 
-  const draw = () => {
-    const all = accounts.map(values);
-    const maxSales = Math.max(...all.map((v) => v.revenue), 1);
-    const maxProfit = Math.max(...all.map((v) => v.profit), 0);
-    const maxLoss = Math.max(...all.map((v) => -v.profit), 0);
-    const range = maxProfit + maxLoss || 1;
-    plot.style.setProperty('--zero', String(maxProfit / range));
-    plot.replaceChildren(...years.map((fy) => {
-      const a = byYear.get(fy);
+  function draw() {
+    for (const { fy, a, parts, button } of columns) {
       const v = a && values(a);
-      const mark = Boolean(a?.corrected);
-      const label = v
-        ? `${fyLabel(fy)}: sales ${money(v.revenue)}, ${v.profit < 0 ? 'loss' : 'profit'} ${money(Math.abs(v.profit))}${mark && !filed ? ', corrected by us' : ''}`
-        : `${fyLabel(fy)}: no accounts to show`;
-      return el('button', { type: 'button', class: `year${v ? '' : ' none'}`, 'data-fy': fy, 'aria-label': label,
-        onclick: () => showYear(fy), onmouseenter: () => showYear(fy), onfocus: () => showYear(fy) },
-      el('span', { class: 'sales-area' }, v
-        ? [el('span', { class: 'num' }, short(v.revenue), mark && !filed && '*'),
-          el('span', { class: `bar sales${mark && !filed ? ' ours' : ''}`, style: { height: `${(v.revenue / maxSales) * 100}%` } })]
-        : el('span', { class: 'blank' }, 'No figures')),
-      el('span', { class: 'year-name' }, el('span', {}, String(fy)), el('span', {}, `-${fyLabel(fy).slice(5)}`)),
-      el('span', { class: 'profit-area' }, v && [
-        el('span', { class: `bar ${v.profit < 0 ? 'loss' : 'profit'}${mark && !filed ? ' ours' : ''}`, style: { '--size': String(Math.abs(v.profit) / range) } }),
-        el('span', { class: `num ${v.profit < 0 ? 'under' : 'over'}`, style: { '--size': String(Math.abs(v.profit) / range) } }, short(v.profit), mark && !filed && '*'),
-      ]));
-    }));
+      const ours = Boolean(a?.corrected && !filed);
+      button.setAttribute('aria-label', v
+        ? `${fyLabel(fy)}: sales ${money(v.revenue)}, ${v.profit < 0 ? 'loss' : 'profit'} ${money(Math.abs(v.profit))}${ours ? ', corrected by us' : ''}`
+        : `${fyLabel(fy)}: no accounts to show`);
+      if (!v) continue;
+      button.classList.toggle('ours', ours);
+      button.classList.toggle('loss', v.profit < 0);
+      parts.num.textContent = short(v.revenue) + (ours ? '*' : '');
+      parts.bar.style.setProperty('--v', String(v.revenue / maxSales));
+      parts.pnum.textContent = short(v.profit) + (ours ? '*' : '');
+      parts.pbar.style.setProperty('--v', String(Math.abs(v.profit) / range));
+      parts.pnum.style.setProperty('--v', String(Math.abs(v.profit) / range));
+    }
     showYear(selected);
-  };
+  }
 
-  const changed = accounts.some((a) => a.corrected || a.replaced);
-  const choose = (value) => (e) => {
-    filed = value;
-    for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
-    draw();
-  };
-  const toggle = changed && el('div', { class: 'toggle', role: 'group', 'aria-label': 'Which figures to show' },
-    el('button', { type: 'button', 'aria-pressed': 'true', onclick: choose(false) }, 'After our checks'),
-    el('button', { type: 'button', 'aria-pressed': 'false', onclick: choose(true) }, 'As first filed'));
-
+  const plot = el('div', { class: 'plot', role: 'group', 'aria-label': 'Sales and profit. Choose a year to see its figures', style: { '--zero': String(up / range) } },
+    columns.map((c) => c.button));
+  const scroller = el('div', { class: 'scroller' }, plot);
+  const views = accounts.some((a) => a.corrected || a.replaced) && el('div', { class: 'views', role: 'group', 'aria-label': 'Which figures to show' },
+    [['After our checks', false], ['As first filed', true]].map(([name, value]) =>
+      el('button', { type: 'button', 'aria-pressed': String(value === filed), onclick: (e) => {
+        filed = value;
+        for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
+        draw();
+      } }, name)));
   draw();
+
   // Start at the latest year. This waits until the chart has its real size on the page.
   const sized = new ResizeObserver(() => {
     if (!plot.clientWidth) return;
@@ -88,33 +97,10 @@ export function chart(accounts) {
   });
   sized.observe(plot);
 
-  return el('section', { class: 'chart', 'aria-labelledby': 'chart-title' },
-    el('div', { class: 'chart-head' },
-      el('div', {},
-        el('h2', { id: 'chart-title' }, 'Sales and profit'),
-        el('p', { class: 'sub' }, `In ₹${unitName ? ` ${unitName}` : ''}, for each financial year (April to March)`)),
-      toggle),
-    readout,
-    el('div', { class: 'plot-box' },
-      el('p', { class: 'legend' },
-        el('span', {}, el('i', { class: 'key sales' }), 'Sales, top row'),
-        el('span', {}, el('i', { class: 'key profit' }), 'Profit, bottom row'),
-        accounts.some((a) => a.profit < 0) && el('span', {}, el('i', { class: 'key loss' }), 'Loss'),
-        accounts.some((a) => a.corrected) && el('span', {}, el('i', { class: 'key ours' }), '* Corrected by us')),
-      scroller),
-    el('p', { class: 'sub scale-note' }, 'The two rows use different scales, so compare bars only within a row.'),
-    table(accounts, years, byYear));
-}
-
-function table(accounts, years, byYear) {
-  return el('details', { class: 'more' },
-    el('summary', {}, 'See these figures as a table'),
-    el('div', { class: 'table-box', tabindex: '0', role: 'region', 'aria-label': 'Sales and profit table' }, el('table', {},
-      el('thead', {}, el('tr', {}, ['Year', 'Sales', 'Profit or loss', 'Note'].map((h) => el('th', { scope: 'col' }, h)))),
-      el('tbody', {}, years.map((fy) => {
-        const a = byYear.get(fy);
-        return el('tr', {}, el('th', { scope: 'row' }, fyLabel(fy)),
-          el('td', {}, a ? money(a.revenue) : '–'), el('td', {}, a ? money(a.profit) : '–'),
-          el('td', {}, !a ? 'No accounts to show' : a.corrected ? `Unit corrected by us. Filed as ${money(a.asFiled.revenue)}` : a.replaced ? 'Revised accounts' : ''));
-      })))));
+  return el('div', { class: 'chart' },
+    el('div', { class: 'wrap controls' }, readout, views),
+    scroller,
+    el('p', { class: 'wrap key' },
+      el('span', {}, unitName === 'rupees' ? 'In rupees.' : `In ₹ ${unitName}.`, ' Sales above the line, profit below it on a larger scale.'),
+      accounts.some((a) => a.corrected) && el('span', {}, '* Our correction')));
 }
