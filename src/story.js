@@ -10,6 +10,7 @@ export function tellStory(data) {
   return {
     headline: headline(accounts, rows),
     intro: intro(accounts),
+    alert: alert(data.issues),
     chapters: chapters(data),
     unplaced: unplaced.map((r) => ({ ...describe(r), id: r.id })),
     lastFiled: rows.map((r) => r.date).filter(Boolean).sort((a, b) => b - a)[0] ?? null,
@@ -24,6 +25,16 @@ function headline(accounts, rows) {
   const years = last.fy - first.fy;
   const way = last.revenue >= first.revenue ? 'grew' : 'fell';
   return `Sales ${way} from ${money(first.revenue)} to ${money(last.revenue)} in ${word(years)} ${years === 1 ? 'year' : 'years'}`;
+}
+
+/** The one problem a reader must know first. Problems are already sorted, the most serious open one on top. */
+function alert(issues) {
+  const top = issues[0];
+  if (!top) return null;
+  return {
+    serious: top.status === 'open' ? `${top.brief ?? top.title}.` : '',
+    all: issues.length === 1 ? 'See the problem' : `See all ${word(issues.length)} problems`,
+  };
 }
 
 function intro(accounts) {

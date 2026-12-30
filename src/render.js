@@ -1,7 +1,7 @@
 // Step 4. Puts the story on the page. It decides how things look, never what is true.
 import { el } from './dom.js';
 import { chart } from './chart.js';
-import { longDate, plural, count, word } from './format.js';
+import { longDate, plural, count } from './format.js';
 
 const GROUPS = [
   { status: 'open', title: 'Only the company can settle these' },
@@ -25,16 +25,16 @@ export function renderProblem({ title, help, action = 'Show the example company'
       el('a', { class: 'button line', href: '#own' }, 'Try another file'))))];
 }
 
-function opening({ company, note, issues, accounts }, story) {
-  const open = issues.filter((i) => i.status === 'open').length;
+function opening({ company, note, accounts }, story) {
   return el('section', { class: 'opening' },
     el('div', { class: 'wrap head' },
       el('p', { class: 'company' }, company),
       el('h1', {}, story.headline),
       el('div', { class: 'lead' },
         el('p', {}, story.intro),
-        issues.length > 0 && el('p', {}, el('a', { href: '#checks' },
-          `The file has ${plural(issues.length, 'problem').replace(/^\d+/, word)}${!open ? '' : open < issues.length ? `, ${word(open)} still open` : ', still open'}`)))),
+        story.alert && el('p', { class: 'alert' },
+          story.alert.serious && [el('b', {}, 'Most serious problem: '), story.alert.serious, ' '],
+          el('a', { href: '#checks' }, story.alert.all)))),
     accounts.length > 0 && chart(accounts),
     el('p', { class: 'wrap source' }, story.lastFiled ? `Filings up to ${longDate(story.lastFiled)}. ` : '', note.slice(0, 300)));
 }

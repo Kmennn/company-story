@@ -100,3 +100,9 @@ test('a first year that starts on 1 April is a full year, so there is no note', 
   assert.equal(start('2018-04-02'), 1);
   assert.equal(start('2012-07-01'), 0);
 });
+
+test('the opening names the loan as the most serious problem', () => {
+  assert.match(example.story.alert.serious, /1\.2.crore loan repayment is dated before the loan/);
+  assert.match(example.story.alert.all, /nine/);
+  assert.equal(run(samples.long()).story.alert, null);
+});

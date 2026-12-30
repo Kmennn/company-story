@@ -298,6 +298,7 @@ function checkLoans(rows, add) {
     add({
       status: 'open', kind: 'loan-order', weight: 10, filings: [loan.id, r.id], fys: [loan.fy],
       title: 'A loan was repaid before it was taken',
+      brief: `The ${money(loan.amount_inr)} loan repayment is dated before the loan`,
       found: `The ${money(loan.amount_inr)} loan from ${shown(loan.lender)} is registered on ${longDate(loan.date)}. Its repayment is dated ${longDate(r.date)}.${hint}`,
       did: 'One date is wrong, and the file cannot tell us which. We keep the repayment out of the years.',
       check: 'Ask the lender for a letter that says the loan is closed.',
