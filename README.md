@@ -38,7 +38,7 @@ Filing S1239 says sales for 2023-24 were `8.91` with the unit `lakhs`.
 
 1. `parse.js` accepts the row.
 2. `clean.js` changes it to rupees: ₹8.91 lakh. The years beside it are ₹6.38 crore and ₹11.25 crore, more than 10 times bigger.
-3. It tries the other units. Crore gives ₹8.91 crore, which fits. It keeps the filed figure too, and records what it did.
+3. It tries the other units. Crore gives ₹8.91 crore, which fits. Profit is 8.6% of sales, and it is 8.5% and 9.1% in the years beside it, so it does not look like a real bad year. It keeps the filed figure too, and records what it did.
 4. `chart.js` draws ₹8.91 crore with stripes and a star. "As first filed" shows the original.
 
 ## Problems found in the example
@@ -58,6 +58,7 @@ Filing S1239 says sales for 2023-24 were `8.91` with the unit `lakhs`.
 ## Limits
 
 - The wrong-unit rule needs at least two other years to compare with.
+- The wrong-unit rule leaves a real shutdown alone, because its profit share is not normal. A real collapse that keeps a normal profit share would still be changed by mistake. That is why every correction is marked and the filed figure is kept.
 - The filings do not say why something happened, so the page does not either.
 - It knows the form names in the example file. Any other form is shown by its own name.
 

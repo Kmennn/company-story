@@ -181,9 +181,14 @@ function pickAccounts(rows, add) {
 }
 
 /**
- * A year whose sales are 10 times or more away from the years on both sides, and
- * which fits well if the unit was a different one, almost surely has the wrong unit.
- * It needs at least two other years to compare with. With fewer, we do not touch it.
+ * Changes a unit only if all of these are true:
+ * 1. there are at least two other years near it to compare with
+ * 2. its sales are 10 times or more away from the year on each side
+ * 3. another unit brings its sales within 3 times of the years near it
+ * 4. it kept about as much of each ₹100 of sales as they did, within ₹10
+ * Rule 4 tells a typing mistake from a real bad year. A wrong unit changes sales and profit
+ * together, so what is kept stays normal. A real shutdown still pays rent and salaries, so it does not.
+ * Known limit: a real collapse that keeps a normal profit share still looks like a wrong unit.
  */
 function fixWrongUnits(accounts, add) {
   const original = accounts.map((a) => a.revenue);
@@ -202,15 +207,30 @@ function fixWrongUnits(accounts, add) {
       .sort((x, y) => x.gap - y.gap);
     if (best.gap > 3) return;
 
+    const neighbours = beside.map((j) => `${money(original[j])} in ${fyLabel(accounts[j].fy)}`);
+    const kept = (x) => (x.profit / x.revenue) * 100;
+    const shares = near.map((j) => kept(accounts[j])).sort((x, y) => x - y);
+    const usual = (shares[Math.floor((shares.length - 1) / 2)] + shares[Math.ceil((shares.length - 1) / 2)]) / 2;
+    if (Math.abs(kept(a) - usual) > 10) {
+      add({
+        status: 'open', kind: 'sharp-change', weight: 8, filings: [a.id], fys: [a.fy],
+        title: `${fyLabel(a.fy)} looks very different from the years beside it`,
+        found: `Sales are ${money(a.revenue)}. The nearest years are ${list(neighbours)}. Profit does not follow its usual pattern either.`,
+        did: 'Nothing is changed. It may be a wrong unit, or the company may really have had such a year.',
+        check: 'Ask the company what happened in that year.',
+        evidence: { from: money(a.revenue), kind: 'bad' },
+      });
+      return;
+    }
+
     a.corrected = { from: a.unit, to: best.u };
     a.revenue = a.stated.revenue * best.size;
     a.profit = a.stated.profit * best.size;
-    const neighbours = beside.map((j) => `${money(original[j])} in ${fyLabel(accounts[j].fy)}`);
     add({
       status: 'fixed', kind: 'wrong-unit', weight: 10, filings: [a.id], fys: [a.fy],
       title: `${fyLabel(a.fy)} is out by ${Math.round(away(best.size, UNITS[a.unit])).toLocaleString('en-IN')} times`,
       found: `Sales are filed as ${a.stated.revenue} ${a.corrected.from}. The nearest years are ${list(neighbours)}.`,
-      did: `We read it as ${a.stated.revenue} ${best.u}, which fits. This is our correction, not the company’s, so it is marked wherever it appears.`,
+      did: `We read it as ${a.stated.revenue} ${best.u}, which fits. Profit is also its usual share of sales, so this looks like a typing mistake and not a bad year. This is our correction, not the company’s, so it is marked wherever it appears.`,
       check: 'Look at the original accounts before you rely on this figure.',
       evidence: { from: money(original[i]), to: money(a.revenue), kind: 'fix' },
     });

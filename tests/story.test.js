@@ -106,3 +106,18 @@ test('the opening names the loan as the most serious problem', () => {
   assert.match(example.story.alert.all, /nine/);
   assert.equal(run(samples.long()).story.alert, null);
 });
+
+// A factory that really stops for a year sells almost nothing but still pays rent and salaries.
+const shutdown = { filings: [accounts('2020-21', 640, 55), accounts('2021-22', 890, 77), accounts('2022-23', 9, -60), accounts('2023-24', 1100, 100)] };
+test('wrong unit: a real one-year shutdown is reported but its correct number is not changed', () => {
+  const { data, kinds } = run(shutdown);
+  near(data.accounts.find((a) => a.fy === 2022).revenue, 900000);
+  assert.ok(!kinds.includes('wrong-unit'));
+  assert.ok(kinds.includes('sharp-change'));
+});
+test('wrong unit: known limit, a real collapse with a normal profit share is still changed, but marked', () => {
+  const { data } = run({ filings: shutdown.filings.map((f) => (f.financial_year === '2022-23' ? { ...f, profit: 0.8 } : f)) });
+  const a = data.accounts.find((x) => x.fy === 2022);
+  assert.deepEqual(a.corrected, { from: 'lakhs', to: 'crores' });
+  near(a.asFiled.revenue, 900000);
+});
