@@ -5,6 +5,7 @@ import { parseFilings, readDate, readFinancialYear } from '../src/parse.js';
 import { clean } from '../src/clean.js';
 import { tellStory } from '../src/story.js';
 import { samples } from '../src/samples.js';
+import { barNumber } from '../src/format.js';
 
 const run = (input) => {
   const data = clean(parseFilings(typeof input === 'string' ? input : JSON.stringify(input)));
@@ -120,4 +121,11 @@ test('wrong unit: known limit, a real collapse with a normal profit share is sti
   const a = data.accounts.find((x) => x.fy === 2022);
   assert.deepEqual(a.corrected, { from: 'lakhs', to: 'crores' });
   near(a.asFiled.revenue, 900000);
+});
+
+test('numbers on the bars keep the same decimals', () => {
+  const crore = (v) => barNumber(v * 1e7, 1e7);
+  assert.deepEqual([0.298, 0.54, 4.13, -0.06].map(crore), ['0.30', '0.54', '4.13', '−0.06']);
+  assert.deepEqual([0, 25, 1250].map(crore), ['0', '25.0', '1,250']);
+  assert.equal(barNumber(500, 1), '500');
 });

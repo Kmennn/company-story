@@ -14,6 +14,12 @@ export function money(rupees) {
   return `${sign}₹${trim(n, 0)}`;
 }
 
+/** The short number on a bar. It keeps the last zero, so 0.30 and 0.54 line up. Big numbers get fewer decimals to fit a phone. */
+export function barNumber(rupees, unit) {
+  const n = Math.abs(rupees / unit);
+  const dp = n === 0 || unit === 1 || n >= 100 ? 0 : n >= 20 ? 1 : 2;
+  return `${rupees < 0 ? '−' : ''}${n.toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp })}`;
+}
 
 /** A Date at midnight UTC -> "29 October 2019" */
 export function longDate(date) {

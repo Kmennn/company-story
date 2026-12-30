@@ -2,7 +2,7 @@
 // Both use one scale, so a bar of profit can be compared directly with a bar of sales.
 import { el } from './dom.js';
 import { margin } from './story.js';
-import { money, fyLabel, CRORE, LAKH } from './format.js';
+import { money, barNumber, fyLabel, CRORE, LAKH } from './format.js';
 
 export function chart(accounts) {
   const byYear = new Map(accounts.map((a) => [a.fy, a]));
@@ -11,10 +11,7 @@ export function chart(accounts) {
 
   const biggest = Math.max(...accounts.map((a) => a.revenue));
   const [unit, unitName] = biggest >= CRORE ? [CRORE, 'crore'] : biggest >= LAKH ? [LAKH, 'lakh'] : [1, 'rupees'];
-  const short = (v) => {
-    const n = Math.abs(v / unit);
-    return `${v < 0 ? '−' : ''}${n.toLocaleString('en-IN', { maximumFractionDigits: n >= 100 ? 0 : n >= 20 ? 1 : 2 })}`;
-  };
+  const short = (v) => barNumber(v, unit);
 
   // One scale for both views, so switching between them moves only what really changed.
   const both = accounts.flatMap((a) => [a, a.asFiled]);

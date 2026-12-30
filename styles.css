@@ -147,7 +147,7 @@ textarea::placeholder { color: #5e4a66; }
   .chart { display: flex; flex-direction: column; }
   .controls { display: contents; }
   .readout { padding-inline: clamp(18px, 4vw, 64px); margin-top: 22px; }
-  .views { order: 1; margin: 4px clamp(18px, 4vw, 64px) 8px; } .key { order: 2; }
+  .views { margin: 10px clamp(18px, 4vw, 64px) 4px; }
   .readout { gap: 0 20px; min-height: 80px; align-content: start; } .readout b { font-size: 26px; } .readout .which, .readout .aside { width: 100%; }
   .views button { flex: 1; padding: 0 8px; }
   .plot { --tall: 200px; }
