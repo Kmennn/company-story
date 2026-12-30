@@ -70,6 +70,7 @@ function year(c) {
     el('p', { class: 'fy' }, c.label),
     el('div', { class: 'what' },
       el('h3', {}, c.title),
+      c.caution && el('p', { class: 'caution' }, c.caution),
       c.events.length > 0 && el('ul', {}, events.nodes),
       events.button,
       c.issues.slice(0, 5).map((i) => el('a', { class: 'ref', href: `#check-${i.no}` }, i.title))),

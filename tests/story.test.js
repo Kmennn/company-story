@@ -87,3 +87,16 @@ test('samples: wrong values are reported and a long history is told in full', ()
   for (const k of ['bad-date', 'bad-year', 'unusable', 'loan', 'skipped']) assert.ok(messy.kinds.includes(k), k);
   assert.equal(run(samples.long()).story.chapters.length, 60);
 });
+
+test('a short first year is pointed out only in the year compared with it', () => {
+  const noted = example.story.chapters.filter((c) => c.caution);
+  assert.deepEqual(noted.map((c) => c.fy), [2017]);
+  assert.match(noted[0].caution, /11 July 2016/);
+});
+test('a first year that starts on 1 April is a full year, so there is no note', () => {
+  const start = (filed) => run({ filings: [{ id: 'I', form: 'Incorporation', filed }, accounts('2018-19', 10, 1), accounts('2019-20', 20, 2)] })
+    .story.chapters.filter((c) => c.caution).length;
+  assert.equal(start('2018-04-01'), 0);
+  assert.equal(start('2018-04-02'), 1);
+  assert.equal(start('2012-07-01'), 0);
+});

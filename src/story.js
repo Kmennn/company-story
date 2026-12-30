@@ -1,5 +1,6 @@
 // Step 3. Clean rows in, plain sentences out. No HTML here, so it can be tested on its own.
 import { money, fyLabel, list, plural, word, count, longDate, shortDate } from './format.js';
+import { financialYearOf } from './parse.js';
 
 const pct = (from, to) => Math.round(Math.abs(to / from - 1) * 100);
 const cut = (s, n = 160) => (String(s ?? '').length > n ? `${String(s).slice(0, n)}…` : String(s ?? ''));
@@ -52,6 +53,7 @@ function chapters({ accounts, rows, issues, unplaced, unusableYears }) {
   const years = [...byYear.keys(), ...unusableYears, ...events.map((e) => e.fy)];
   if (!years.length) return [];
   const out = [];
+  const started = rows.find((r) => r.form === 'Incorporation' && r.date)?.date;
   const last = years.reduce((a, b) => Math.max(a, b));
   let quiet = null;
   for (let fy = years.reduce((a, b) => Math.min(a, b)); fy <= last; fy += 1) {
@@ -73,12 +75,19 @@ function chapters({ accounts, rows, issues, unplaced, unusableYears }) {
       sales: account ? money(account.revenue) : null,
       profit: account ? money(Math.abs(account.profit)) : null,
       isLoss: Boolean(account && account.profit < 0),
+      caution: account && prev ? shortFirstYear(prev, started) : '',
       corrected: Boolean(account?.corrected),
       events: mine.map((e) => ({ ...describe(e), id: e.id })),
       issues: linked(issues, fy),
     });
   }
   return out;
+}
+
+/** A company that starts after 1 April has a first year of less than 12 months, so growth from it looks too big. */
+function shortFirstYear(prev, started) {
+  if (!started || financialYearOf(started) !== prev.fy || started.getTime() === Date.UTC(prev.fy, 3, 1)) return '';
+  return `Not a like-for-like comparison. The company started on ${longDate(started)}, so ${fyLabel(prev.fy)} was shorter than 12 months.`;
 }
 
 const linked = (issues, fy) => issues.filter((i) => i.fys.includes(fy)).map((i) => ({ no: i.no, title: i.title }));
