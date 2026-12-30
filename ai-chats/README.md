@@ -9,3 +9,4 @@
 - The questions with options near the top are ones Claude asked on a card. A few short lines are status lines from the app.
 - This copy stops before the video edit.
 - I also used a second Claude chat to review the page and to suggest some of my later prompts. It is not in this folder.
+- I also wrote about this project in a general chat, including the first design feedback. That chat has private messages too. It is not in this folder.
