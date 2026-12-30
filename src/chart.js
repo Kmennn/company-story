@@ -1,5 +1,5 @@
 // The picture that opens the page. Sales stand on the horizon, profit and loss sit under it.
-// The two parts have separate scales because profit is much smaller than sales.
+// Both use one scale, so a bar of profit can be compared directly with a bar of sales.
 import { el } from './dom.js';
 import { margin } from './story.js';
 import { money, fyLabel, CRORE, LAKH } from './format.js';
@@ -22,6 +22,8 @@ export function chart(accounts) {
   const up = Math.max(...both.map((v) => v.profit), 0);
   const down = Math.max(...both.map((v) => -v.profit), 0);
   const range = up + down || 1;
+  // The tallest thing on the page sets the scale. That is sales, unless profit and loss together are bigger.
+  const full = Math.max(maxSales, range);
 
   let filed = false;
   let selected = accounts.at(-1).fy;
@@ -69,7 +71,7 @@ export function chart(accounts) {
       button.classList.toggle('ours', ours);
       button.classList.toggle('loss', v.profit < 0);
       parts.num.textContent = short(v.revenue) + (ours ? '*' : '');
-      parts.bar.style.setProperty('--v', String(v.revenue / maxSales));
+      parts.bar.style.setProperty('--v', String(v.revenue / full));
       parts.pnum.textContent = short(v.profit) + (ours ? '*' : '');
       parts.pbar.style.setProperty('--v', String(Math.abs(v.profit) / range));
       parts.pnum.style.setProperty('--v', String(Math.abs(v.profit) / range));
@@ -77,7 +79,7 @@ export function chart(accounts) {
     showYear(selected);
   }
 
-  const plot = el('div', { class: 'plot', role: 'group', 'aria-label': 'Sales and profit. Choose a year to see its figures', style: { '--zero': String(up / range) } },
+  const plot = el('div', { class: 'plot', role: 'group', 'aria-label': 'Sales and profit. Choose a year to see its figures', style: { '--zero': String(up / range), '--share': String(range / full) } },
     columns.map((c) => c.button));
   const scroller = el('div', { class: 'scroller' }, plot);
   const views = accounts.some((a) => a.corrected || a.replaced) && el('div', { class: 'views', role: 'group', 'aria-label': 'Which figures to show' },
@@ -101,6 +103,6 @@ export function chart(accounts) {
     el('div', { class: 'wrap controls' }, readout, views),
     scroller,
     el('p', { class: 'wrap key' },
-      el('span', {}, unitName === 'rupees' ? 'In rupees.' : `In ₹ ${unitName}.`, ' Sales above the line, profit below it on a larger scale.'),
+      el('span', {}, unitName === 'rupees' ? 'In rupees.' : `In ₹ ${unitName}.`, ' Sales above the line, profit below it, on the same scale.'),
       accounts.some((a) => a.corrected) && el('span', {}, '* Our correction')));
 }

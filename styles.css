@@ -43,7 +43,7 @@ h1 { font-size: clamp(46px, 7vw, 116px); line-height: .94; letter-spacing: -.035
 .views button { background: none; border: 0; min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: 500; }
 .views [aria-pressed=true] { background: var(--ink); color: var(--field); }
 .scroller { overflow-x: auto; margin-top: 12px; }
-.plot { display: flex; min-width: min-content; --tall: clamp(170px, 34vh, 380px); --deep: clamp(90px, 14vh, 130px); }
+.plot { display: flex; min-width: min-content; --tall: clamp(170px, 34vh, 380px); --deep: calc(var(--share) * var(--tall)); }
 .year { flex: 1 0 68px; min-width: 68px; border: 0; background: none; padding: 0; display: block; text-align: left; }
 .year:focus-visible { outline-offset: -4px; }
 .year > span { display: block; }
@@ -148,7 +148,7 @@ textarea::placeholder { color: #5e4a66; }
   .views { order: 1; margin: 4px clamp(18px, 4vw, 64px) 8px; } .key { order: 2; }
   .readout { gap: 0 20px; min-height: 80px; align-content: start; } .readout b { font-size: 26px; } .readout .which, .readout .aside { width: 100%; }
   .views button { flex: 1; padding: 0 8px; }
-  .plot { --tall: 200px; --deep: 88px; }
+  .plot { --tall: 200px; }
   .ledger > li { grid-template-columns: 1fr 1fr; row-gap: 12px; padding: 14px 0 26px; }
   .ledger .fy, .ledger .what { grid-column: 1 / -1; } .ledger .fy { font-size: 40px; }
   .ledger .sum { grid-row: 2; } .ledger .gap .what, .ledger .unplaced .what { grid-row: 2; }
