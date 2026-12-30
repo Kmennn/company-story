@@ -1,3 +1,5 @@
+## User
+
 bro go on and do this for me https://careers.filesure.in/project
 
 [Skip to content (→ careers.filesure.in)](https://careers.filesure.in/project#main)
@@ -89,6 +91,8 @@ Terms (→ www.filesure.in)
 
 © 2026 FileSure India Private Limited. All rights reserved.CIN: U62013MH2023PTC411571
 
+## Claude
+
 I'll download the filings first and look for the problems hidden in the data.
 
 Please press Allow on the card. I need careers.filesure.in to download the exact filings file. Right now I can only see a summary of it, and exact data matters because they check which hidden problems we find.
@@ -103,7 +107,11 @@ How should we show the loan repaid before it was taken?
 A
 Say the date is wrong, do not guess
 
+## User
+
 bro you have full permission dont ask me we have to creack that intership so choose best what you can
+
+## Claude
 
 Got it. I will choose, and tell you each choice in simple words at the end. Building the page now.
 
@@ -134,6 +142,8 @@ AI steering is 35 of 100 points. They read this chat to see how you guide the AI
 The AI chat is required, and I cannot export it. Try a chat-export browser extension on this thread today. I have not tested if one works here. If it fails, tell me, and ask FileSure what they accept.
 
 Only you can do: the video (about 5 minutes, camera on, no script) and the final send, by Friday 1 January, 11:59 pm.
+
+## User
 
 bro done
 
@@ -299,6 +309,8 @@ Status (→ www.githubstatus.com)
 Manage cookies
 Do not share my personal information
 
+## Claude
+
 Good, it is public. I am turning on GitHub Pages now.
 
 The page is still not online. The repository is public now, but I am not allowed to turn on GitHub Pages from here. You need to do it once:
@@ -311,6 +323,8 @@ Wait about 2 minutes, then open https://kmennn.github.io/company-story/
 That will be your live link for FileSure. After this, every change I push goes online by itself.
 
 Then use the page on your phone and laptop. Tell me what you like, what confuses you, and what you want changed. Say it in your own words. This also helps your AI steering score.
+
+## User
 
 bro remove your name from this
 commits it should be just me
@@ -366,11 +380,15 @@ Status (→ www.githubstatus.com)
 Manage cookies
 Do not share my personal information
 
+## Claude
+
 Done. Both [commits](https://github.com/Kmennn/company-story/commits/main/) now show only you, and I will keep it that way. The code did not change. If GitHub still shows "claude" in the contributors list, it is an old saved copy and may take some time to go.
 
 Do not hide the AI from FileSure, though. They expect you to use it, and they need your full AI chat. If they ask in the video or interview, say plainly that you built this with Claude.
 
 Next step for you: open [Pages settings](https://github.com/Kmennn/company-story/settings/pages), choose main and / (root), and press Save. If you have already done it, open https://kmennn.github.io/company-story/ and tell me if it works.
+
+## User
 
 [Skip to content (→ github.com)](https://github.com/Kmennn/company-story/settings/pages#start-of-content)
 
@@ -461,6 +479,8 @@ Status (→ www.githubstatus.com)
 Manage cookies
 Do not share my personal information
 
+## Claude
+
 Saved correctly. I am checking the live page now. Please press Allow if a card asks for kmennn.github.io.
 
 Your page is live: https://kmennn.github.io/company-story/
@@ -482,12 +502,20 @@ Record the video, then send everything by Friday 1 January, 11:59 pm.
 
 Step 2 matters most now. AI steering is 35 points, and the live interview will ask you to change this same page.
 
+## User
+
 and on that page i dont like it whole look and feel is ai
 i want it should designed by the some deep tech compnay world class designier and top of the line work
 
+## Claude
+
 I saw your note: it looks AI-made. I am redesigning the full look now. The data work stays the same.
 
+## User
+
 from lang to all things should feel like done by best people on earth how can do that
+
+## Claude
 
 The new design is live: https://kmennn.github.io/company-story/ (press Ctrl+F5 if you still see the old one)
 
@@ -511,7 +539,11 @@ How to make it feel like the best people made it: great work comes from many rou
 What is the first thing that feels wrong or weak?
 Is there a website whose design you love? Send me the link and say what you like in it.
 
+## User
+
 its good now do the all remaining work
+
+## Claude
 
 careers.filesure.in
 Chrome on your computer
@@ -551,7 +583,11 @@ Show your screen, face and voice. Do not read from a script. For "what the AI go
 
 Add the chat links and the video link to [the send page](https://careers.filesure.in/project/send), tick the two boxes yourself, and press Send. You can send only once. Last time: Friday 1 January, 11:59 pm. Try to finish by Thursday night.
 
+## User
+
 bro what are you working upon now
+
+## Claude
 
 Nothing right now. I am waiting for you. My part is finished: the [page](https://kmennn.github.io/company-story/) is live and the [code](https://github.com/Kmennn/company-story) is public.
 
@@ -561,7 +597,11 @@ After that, only your video and the final send are left. Last time is Friday 1 J
 
 If the export does not work, tell me what you see on the screen and I will help you from there. If you want any change on the page, tell me that too.
 
+## User
+
 I reviewed the page with another Claude chat and checked this myself. You say "Sales grew fivefold" in 2017-18. But the company started on 11 July 2016, so its first year was shorter than 12 months. The comparison is not fully fair and a CA will notice. Tell me first if you agree. If yes, add a short note there, without guessing any number.
+
+## Claude
 
 Yes, I agree. You are right. 2016-17 ran only from 11 July 2016 to 31 March 2017, so it was under 9 months. Comparing it with a full year makes the growth look bigger. I missed this. I am adding the note now, with no guessed number.
 
@@ -578,7 +618,11 @@ This was a very good catch. You found a real mistake that I missed, so it is a s
 
 Add one chat to your export list: the other Claude chat where you reviewed the page. FileSure asks for every AI chat about this task. So you now have three to export: this thread, the project chat, and that review chat.
 
+## User
+
 In the chart, profit uses a larger scale than sales. On my phone someone can think profit is almost as big as sales. The small note is easy to miss. Show me 2 ways to fix this and what is good and bad in each. Don't build until I choose.
+
+## Claude
 
 You are right, this can mislead. On a phone, profit is drawn about 4 times larger than sales. In 2024-25, profit is only ₹1.02 crore against ₹11.25 crore of sales, but its bar looks much bigger than that. Here are 2 ways to fix it.
 
@@ -602,7 +646,11 @@ I recommend Way 1. Your worry is that people misread the size, and only Way 1 fu
 
 Which one do you choose, 1 or 2? I have not changed anything.
 
+## User
+
 i will go with good one
+
+## Claude
 
 I take that as Way 1, the one I recommended: same scale for sales and profit. Building it now.
 
@@ -617,7 +665,11 @@ If they ask you why in the interview, the facts are: you saw that profit looked 
 
 Still waiting for you: the 3 chat exports, the video, and the final send by Friday 1 January, 11:59 pm. Export the chats last, after all changes are finished, so nothing is missing. But test the extension today.
 
+## User
+
 The top says "nine problems, three still open", but a business owner will not know what "open" means or which one matters. Name the most serious one there: the ₹1.2 crore loan repayment has a date before the loan. Use simple words and keep it short on a phone.
+
+## Claude
 
 Done, and it is live. You were right: "three still open" is our word, not a business owner's word. The top of [the page](https://kmennn.github.io/company-story/) now says:
 
@@ -629,7 +681,11 @@ The order of the problems is our own choice. The rule puts the loan first, becau
 
 I added a test for this, and all 17 pass. If you still see the old line, wait 10 minutes and refresh, because GitHub keeps old copies for a short time.
 
+## User
+
 Don't just tell me the ₹8.91 crore correction is right. Show me the original filing, the rule you used, and one case where this rule could wrongly change a correct number. Then add a test for that case and show me the result.
+
+## Claude
 
 The ₹8.91 crore correction is very likely right, but it is not proven. Only the original accounts can prove it. Your question also found a real bug in my rule. It is fixed and live.
 
@@ -666,7 +722,11 @@ The closed factory: the share is far from normal. The page now changes nothing, 
 
 You can see the [rule](https://github.com/Kmennn/company-story/blob/main/src/clean.js) and the [tests](https://github.com/Kmennn/company-story/blob/main/tests/story.test.js) in the code.
 
+## User
+
 oki
+
+## Claude
 
 The page is ready. The next steps need you. The last time to send is Friday 1 January, 11:59 pm.
 
@@ -677,7 +737,11 @@ Send the form. You can send only once, so tell me before you press it and I will
 
 Start with step 1, because I can't export the chats from here.
 
-> [Note added when joining the copies: my question about how filing S1239 moves through the files is missing here. It was not in the copied text.]
+## User
+
+Explain how filing S1239 moves from the JSON file to the chart, step by step, in simple words. Which file does what, and why did you split it this way? What would break first if FileSure used this for thousands of companies? Don't change any code.
+
+## Claude
 
 In short: S1239 goes through read, check, then draw. At thousands of companies, the form names would break first, not the speed. I changed no code.
 
@@ -710,7 +774,11 @@ Fix: run steps 3 and 4 once on a server, save the results, and let the page only
 
 This order is my judgement from reading the code. I have not tested it with thousands of real companies.
 
+## User
+
 I checked the page on my phone. The "As first filed" button is below the chart, so people can miss it. Also, profit shows 0.3 in one year and 0.54 in the next, so the numbers look uneven. Tell me the simplest fix for each and any downside. Then fix both, run all tests, and check the live page on phone and laptop size.
+
+## Claude
 
 I'll look at both on a phone size first, then fix them and test the live page.
 
@@ -738,7 +806,11 @@ I also pressed the button at each size, and the numbers changed correctly (2023-
 
 These were phone sizes in a test browser, not a real phone. Please look once on yours. If you see the old page, wait 10 minutes and refresh.
 
+## User
+
 Act like the FileSure interviewer. Ask me 5 questions about this project, one at a time: the data problems, the ₹8.91 crore correction, the same scale chart, how the files connect, and what can still go wrong. Wait for my answer each time. Tell me honestly what is wrong or missing. Don't show me the answer first.
+
+## Claude
 
 Question 1 of 5: the data problems
 
@@ -752,7 +824,11 @@ and what you did about it, and why."
 
 Answer in your own words, as if you were speaking. Try it without looking at the page or my old messages. Short is fine.
 
+## User
+
 I think the two biggest issues are financial mismatches and missing filing details. My page compares the records and highlights these problems. I flagged them instead of changing anything because the business owner should verify the original information before making corrections.
+
+## Claude
 
 Honest score: 3 out of 10. The idea is good, but the answer is too general, and one part is wrong.
 
@@ -783,7 +859,11 @@ Question 2 of 5: the ₹8.91 crore correction
 
 This time, use real numbers in your answer.
 
+## User
+
 I wouldn't say my correction is 100% certain. The filing says ₹8.91 lakh, but the previous year shows ₹6.38 crore and the next shows ₹11.25 crore. The profit ratio also makes more sense with ₹8.91 crore. So I corrected it on my page and marked it clearly. But a real business decline is possible, so the original accounts should be checked before trusting it.
+
+## Claude
 
 Honest score: 8 out of 10. This is much better. You used real numbers, you did not claim to be 100% sure, and you said what to check.
 
@@ -802,7 +882,11 @@ Question 3 of 5: the chart
 
 "On your chart, the profit bars are tiny next to the sales bars. It is hard to see how profit changed from year to year. Why did you draw it like this? What did you give up, and what else could you have done?"
 
+## User
+
 I used the same scale for sales and profit to keep the comparison honest and avoid misleading readers. The downside is that profit changes are harder to notice. I could have used a separate profit chart or shown profit margins to make the changes clearer, while keeping the original chart for comparison.
+
+## Claude
 
 Honest score: 8 out of 10. You gave the reason, the downside and two other options. That is the right shape for an answer, and it is short.
 
@@ -825,7 +909,11 @@ B: loss bars in orange, not red.
 
 Which files would you open for A, and which for B? Why those? And how would you know that you did not break anything?"
 
+## User
+
 I’d first check which files handle the data and which handle the display. For A, I’d open the data-processing and validation files. For B, I’d open the chart and UI files. After making changes, I’d test with the original 19 filings, check all nine problems, and try empty, broken, and incorrect data to make sure nothing else breaks.
+
+## Claude
 
 Honest score: 5 out of 10. You separated data from display correctly, and your test plan is good. But you did not name one file. In a live interview, they will watch you open the files, so you must know the names.
 
@@ -850,7 +938,11 @@ Question 5 of 5: what can still go wrong
 
 "Imagine we put this in front of real customers next week, with thousands of real companies. What would go wrong first? How would you notice it, and what would you fix first? Be honest, I am not looking for 'nothing'."
 
+## User
+
 Honestly, I think the biggest problem would be handling messy real-world data. Different companies might have missing filings, incorrect units, or unusual formats. I’d notice this through error logs, failed uploads, and customer feedback. My first priority would be improving data validation and making sure uncertain corrections are clearly flagged instead of showing potentially wrong financial information.
+
+## Claude
 
 Honest score: 6 out of 10. Messy data is the right answer, and your first priority is sensible. But you stayed general again.
 
