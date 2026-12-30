@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company story</title>
+  <meta name="description" content="A company’s yearly filings, turned into a story you can read in a minute.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23864d94'/%3E%3Cpath d='M4 12V9M8 12V6.500M12 12V4' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#story">Skip to the story</a>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./">Company story</a>
+      <nav aria-label="On this page">
+        <a href="#years" data-needs-story>Year by year</a>
+        <a href="#checks" data-needs-story>What we checked</a>
+        <a href="#own">Use your file</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="story" class="wrap" tabindex="-1" aria-busy="true">
+    <p class="loading">Reading the filings…</p>
+    <noscript><p>This page needs JavaScript to read the filings. Please turn it on and reload.</p></noscript>
+  </main>
+
+  <section id="own" class="own" aria-labelledby="own-title">
+    <div class="wrap own-grid">
+      <div>
+        <h2 id="own-title">Use your own file</h2>
+        <p>Open a filings file (JSON) for another company. It stays on your device and is not sent anywhere.</p>
+        <p class="samples">Or see how the page handles a hard case:
+          <button type="button" class="link" data-sample="empty">an empty file</button>,
+          <button type="button" class="link" data-sample="broken">a broken file</button>,
+          <button type="button" class="link" data-sample="messy">wrong values</button> or
+          <button type="button" class="link" data-sample="long">a very long history</button>.
+        </p>
+      </div>
+      <form id="own-form">
+        <label class="file">
+          <span class="button secondary">Choose a file</span>
+          <input type="file" id="file" accept=".json,application/json">
+        </label>
+        <label for="paste">Or paste the text of the file</label>
+        <textarea id="paste" rows="4" spellcheck="false" placeholder='{ "company": "…", "filings": [ … ] }'></textarea>
+        <button class="button" type="submit">Show the story</button>
+      </form>
+    </div>
+  </section>
+
+  <footer class="wrap foot">
+    <p>Take-home project by Virendra Mahajan for FileSure. It is not an official FileSure page. The example company and all its figures are made up.</p>
+  </footer>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

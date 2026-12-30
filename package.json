@@ -1,0 +1,8 @@
+{
+  "name": "company-story",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Turns a company's filings into a story a business owner understands in a minute.",
+  "type": "module",
+  "scripts": { "start": "python3 -m http.server 8080", "test": "node --test" }
+}
